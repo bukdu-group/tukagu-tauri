@@ -3,12 +3,15 @@ name = "tauri-plugin-tukagu"
 version = "0.2.0"
 edition = "2021"
 links = "tauri-plugin-tukagu"
-publish = false
+description = "Tauri 2 plugin for Tukagu desktop licensing, activation, and EULA acceptance"
+license = "MIT"
+repository = "https://github.com/bukdu-group/tukagu-tauri"
 
 [dependencies]
 tauri = { version = "2", default-features = false }
 tauri-plugin-opener = "2"
-tukagu = { path = "../../tukagu-rust", version = "0.2.0" }
+# Git builds use the tested revision. Published crates resolve compatible 0.2.x releases.
+tukagu = { version = "0.2", git = "https://github.com/bukdu-group/tukagu-rust.git", rev = "45df2d4021b26dcf59606a858ba155aee7138153" }
 serde = { version = "1", features = ["derive"] }
 
 [build-dependencies]

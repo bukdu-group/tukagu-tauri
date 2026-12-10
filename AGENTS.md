@@ -23,30 +23,30 @@ links relative to this guide.
   requires a license or free features should remain available. Ask only for
   missing product decisions. Use developer-approved terms if a EULA is required.
 
-## 2. Install one compatible release
+## 2. Install a pinned GitHub revision
 
-Check the [Tauri releases](https://github.com/bukdu-group/tukagu-tauri/releases)
-for compatible versions of the Rust plugin, frontend package and native core.
-Use the [Rust releases](https://github.com/bukdu-group/tukagu-rust/releases)
-for native downloads. Match the OS and CPU architecture of each host build.
+Choose a compatible commit from the official
+[Tauri repository](https://github.com/bukdu-group/tukagu-tauri). Prefer the
+host's existing pin or a [release](https://github.com/bukdu-group/tukagu-tauri/releases).
+Set `TUKAGU_REV` to its full 40-character commit SHA. Verify the commit has
+the root `package.json` for `@tukagu/tauri` and a `backend/Cargo.toml` that pins
+the official `tukagu-rust` Git dependency. Check [native downloads](https://github.com/bukdu-group/tukagu-rust/releases)
+for a matching library for each OS and CPU architecture. Verify the native
+checksum and signature. Report missing artifacts and continue with independent
+checks that do not require them.
 
-Verify the crates.io and npm packages belong to
-[bukdu-group/tukagu-tauri](https://github.com/bukdu-group/tukagu-tauri) and
-match the published release. Verify the native checksum and signature. If an
-artifact is missing or mismatched, identify it before installation and continue with independent host checks.
-Use the project's existing package manager and preserve its lockfile.
-
-Set `TUKAGU_PLUGIN_VERSION` and `TUKAGU_FRONTEND_VERSION` to the verified
-numeric versions. Run from the app root. For pnpm, Bun or Yarn, use the
-corresponding add command. If the host lacks the Tauri JavaScript API, add `@tauri-apps/api@^2`.
+Run from the host app root using its existing package manager and lockfiles.
 
 ```sh
-cargo add "tauri-plugin-tukagu@=${TUKAGU_PLUGIN_VERSION}" --manifest-path src-tauri/Cargo.toml
-npm install --save-exact "@tukagu/tauri@${TUKAGU_FRONTEND_VERSION}"
+cargo add tauri-plugin-tukagu --manifest-path src-tauri/Cargo.toml \
+  --git https://github.com/bukdu-group/tukagu-tauri.git --rev "${TUKAGU_REV}"
+npm install "github:bukdu-group/tukagu-tauri#${TUKAGU_REV}"
 ```
 
-The plugin depends on the Rust SDK and manages one native client. Use its
-re-exported `Client` for native guards. Avoid a second client or scheduler.
+For Bun, pnpm or Yarn, use the corresponding add command with the same
+GitHub revision. Add `@tauri-apps/api@^2` if missing. Confirm both lockfiles
+resolve to the chosen Tauri commit. The plugin brings in the Rust SDK and
+manages one client. Use its re-exported `Client` for native guards.
 
 ## 3. Bundle the library and configure Tauri
 

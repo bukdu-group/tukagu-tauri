@@ -6,13 +6,14 @@ or use the included Svelte 5 activation and EULA screens.
 
 ## Quick start
 
-Choose a [Tukagu plugin release](https://github.com/bukdu-group/tukagu-tauri/releases)
-with published Cargo and npm packages and a matching
-[native library](https://github.com/bukdu-group/tukagu-rust/releases). Run these commands from your app root.
+Set `TUKAGU_REV` to the full commit SHA of a [Tukagu Tauri revision](https://github.com/bukdu-group/tukagu-tauri/commits/main/)
+with a matching [native library](https://github.com/bukdu-group/tukagu-rust/releases).
+Install both packages from that commit in your app root.
 
 ```sh
-cargo add tauri-plugin-tukagu --manifest-path src-tauri/Cargo.toml
-npm install @tukagu/tauri @tauri-apps/api@^2
+cargo add tauri-plugin-tukagu --manifest-path src-tauri/Cargo.toml \
+  --git https://github.com/bukdu-group/tukagu-tauri.git --rev "${TUKAGU_REV}"
+npm install "github:bukdu-group/tukagu-tauri#${TUKAGU_REV}" @tauri-apps/api@^2
 ```
 
 1. Put the verified `libtukagu_core.dylib` (macOS) or `tukagu_core.dll` (Windows)

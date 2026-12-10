@@ -1,0 +1,30 @@
+{
+  "name": "@tukagu/tauri",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Tukagu licensing for Tauri 2 with optional Svelte 5 gates",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bukdu-group/tukagu-tauri.git"
+  },
+  "publishConfig": { "access": "public" },
+  "files": [
+    "frontend/shared/*.ts",
+    "frontend/svelte/*.ts",
+    "frontend/svelte/*.svelte",
+    "frontend/svelte/README.md"
+  ],
+  "exports": {
+    ".": "./frontend/shared/index.ts",
+    "./svelte": "./frontend/svelte/index.ts"
+  },
+  "scripts": { "check": "svelte-check --tsconfig ./frontend/tsconfig.json" },
+  "peerDependencies": { "@tauri-apps/api": "^2.0.0", "svelte": "^5.0.0" },
+  "peerDependenciesMeta": { "svelte": { "optional": true } },
+  "devDependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.0.0",
+    "typescript": "^5.9.0"
+  }
+}
