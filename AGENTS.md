@@ -1,0 +1,278 @@
+# Integrate Tukagu into a Tauri 2 desktop app
+
+Use this guide to install Tukagu in the developer's application. Make changes
+in the host repository. Examples assume a frontend at the app root and a
+native crate in `src-tauri/`. Adjust for the actual workspace. Resolve document
+links relative to this guide.
+
+## 1. Inspect the host
+
+- Verify Tauri 2 in the app manifest and identify the Rust builder, Tauri
+  config, platform overrides, enabled capabilities and real window labels.
+  Find the frontend entry point, package manager, lockfiles and release workflow.
+  For Rust desktop apps outside Tauri, use the
+  [Rust guide](https://github.com/bukdu-group/tukagu-rust/blob/main/AGENTS.md).
+- Target macOS and Windows. In a shared desktop/mobile project, scope the
+  plugin dependency, registration, resources and UI to supported desktop
+  targets. Preserve existing mobile purchase flows. Report unsupported targets.
+- Trace startup from the splash screen or tray to the main window. Locate
+  existing licensing, route guards, background jobs, deep links and commands.
+  Identify the operations that must be protected even when the UI is hidden.
+- Confirm the registered app ID, public tenant ID, server HTTPS origin, paid
+  operations and any required feature names. Confirm whether the whole app
+  requires a license or free features should remain available. Ask only for
+  missing product decisions. Use developer-approved terms if a EULA is required.
+
+## 2. Install one compatible release
+
+Check the [Tauri releases](https://github.com/bukdu-group/tukagu-tauri/releases)
+for compatible versions of the Rust plugin, frontend package and native core.
+Use the [Rust releases](https://github.com/bukdu-group/tukagu-rust/releases)
+for native downloads. Match the OS and CPU architecture of each host build.
+
+Verify the crates.io and npm packages belong to
+[bukdu-group/tukagu-tauri](https://github.com/bukdu-group/tukagu-tauri) and
+match the published release. Verify the native checksum and signature. If an
+artifact is missing or mismatched, identify it before installation and continue with independent host checks.
+Use the project's existing package manager and preserve its lockfile.
+
+Set `TUKAGU_PLUGIN_VERSION` and `TUKAGU_FRONTEND_VERSION` to the verified
+numeric versions. Run from the app root. For pnpm, Bun or Yarn, use the
+corresponding add command. If the host lacks the Tauri JavaScript API, add `@tauri-apps/api@^2`.
+
+```sh
+cargo add "tauri-plugin-tukagu@=${TUKAGU_PLUGIN_VERSION}" --manifest-path src-tauri/Cargo.toml
+npm install --save-exact "@tukagu/tauri@${TUKAGU_FRONTEND_VERSION}"
+```
+
+The plugin depends on the Rust SDK and manages one native client. Use its
+re-exported `Client` for native guards. Avoid a second client or scheduler.
+
+## 3. Bundle the library and configure Tauri
+
+Place the verified library in the app's resource inputs. Include the same
+step in CI, signing and packaging. The plugin resolves these paths relative
+to Tauri's resource directory at runtime.
+
+| Target | File in the host project | Installed resource path |
+| --- | --- | --- |
+| macOS | `src-tauri/tukagu/libtukagu_core.dylib` | `tukagu/libtukagu_core.dylib` |
+| Windows | `src-tauri/tukagu/tukagu_core.dll` | `tukagu/tukagu_core.dll` |
+
+Merge the [configuration snippet](config/tauri.conf.json.snippet) into the
+effective Tauri configuration. Preserve other plugins and resources, including
+any resource map. Replace both example values before launching.
+
+```json
+{
+  "plugins": {
+    "tukagu": {
+      "apiBase": "https://example.invalid",
+      "publicTenantId": "your-public-tenant",
+      "protocol": "v2",
+      "heartbeatFrequency": 0
+    }
+  },
+  "bundle": { "resources": ["tukagu/"] }
+}
+```
+
+- Use an HTTPS origin with an optional port. Omit API paths, query parameters,
+  credentials and fragments. Keep the tenant ID exactly as registered.
+- The plugin reads the app ID from Tauri's `identifier` and the version from
+  its package information. Verify both against the product. A positive major
+  version is required. Ask about mismatches before changing the product identity.
+- Leave `heartbeatFrequency` at zero unless the product calls for a heartbeat
+  interval in seconds. The native client owns storage, refresh and expiry.
+  Keep server secrets, activation keys and arbitrary library paths out of config.
+
+Merge [the capability example](config/capabilities.json) into the permissions
+for trusted local windows that use licensing. Replace `main` with actual labels.
+Include `tukagu:default`, `core:event:allow-listen` and `core:event:allow-unlisten`
+where needed. Check any explicit capability allowlist and keep the permissions
+scoped to those windows. The default set includes activation, deactivation
+and EULA acceptance. Leave remote web content outside that scope.
+
+## 4. Register the plugin and protect native work
+
+Add `.plugin(tauri_plugin_tukagu::init())` once to the existing builder before
+it runs. Preserve the app's setup, command registration and lifecycle hooks.
+The plugin handles browser opening, wake and focus events, and license updates.
+
+Place each guard at the start of the protected native operation, before its
+first side effect. In the example below, `render_report` is the host's existing
+operation and `export` is a product-defined feature. Adapt both to the app.
+
+```rust
+#[tauri::command]
+fn export_report(
+    client: tauri::State<'_, tauri_plugin_tukagu::Client>,
+    report_id: String,
+) -> Result<Vec<u8>, String> {
+    client.require_feature("export").map_err(|e| e.to_string())?;
+    render_report(&report_id)
+}
+```
+
+Use `client.require_license()` for operations available to all licensed users.
+Propagate denial immediately. For commands also triggered by menus, tray
+actions, shortcuts or workers, put the guard in the shared Rust service and
+pass it the managed client. Check queued work when it executes. Keep blocking
+network calls off the UI thread. UI state and Tauri events can be imitated
+by the webview, so authorize every protected operation in Rust.
+
+## 5. Configure optional consent
+
+When the product has no EULA, use `init()` and skip EULA commands and screens.
+For an agreement supplied by Rust, replace `init()` with
+`init_with_eula(terms)` using the completed `tauri_plugin_tukagu::Eula`.
+For example, with the agreement at `src-tauri/eula.txt` and this code in
+`src-tauri/src/lib.rs`, construct the value as follows.
+
+```rust
+fn terms() -> tauri_plugin_tukagu::Eula {
+    tauri_plugin_tukagu::Eula {
+        app_name: "Example Editor".into(),
+        company_name: "Example Company".into(),
+        version: "1.0".into(),
+        text: include_str!("../eula.txt").into(),
+        change_summary: String::new(),
+    }
+}
+```
+
+The builder call is `.plugin(tauri_plugin_tukagu::init_with_eula(terms()))`.
+Supply the agreement once. If the host already supplies `plugins.tukagu.eula`,
+use `init()` with that configuration. The exported `EULA_TEMPLATE` is a
+starting point. Obtain final wording, replace all placeholders, and preserve
+the approved version and text. Changing either requires fresh consent.
+If consent is a prerequisite for protected native work, check it there too.
+The license guard enforces entitlements independently.
+
+## 6. Connect the frontend
+
+Choose one owner for the initial load. Keep protected UI and jobs pending
+until the result is known. For a mixed free/paid app, gate the paid area only.
+
+### Svelte 5
+
+Mount the gates once at the stable root of the licensed area. In SvelteKit,
+keep access to Tauri APIs in browser lifecycle code. The built-in gates run
+their initial checks on mount. With terms enabled, wrap the license gate as
+shown below. Omit the outer gate and its import when terms are disabled.
+
+```svelte
+<script lang="ts">
+  import { EulaGate, LicenseGate } from "@tukagu/tauri/svelte";
+  import Editor from "./Editor.svelte";
+</script>
+
+<EulaGate>
+  <LicenseGate appName="Example Editor" welcomeTitle="Activate Example Editor">
+    <Editor />
+  </LicenseGate>
+</EulaGate>
+```
+
+Use the app's own child component and branding. `LicenseGate` also accepts
+`logoSrc`, `purchaseUrl` and `activationPrompt`. It subscribes, loads, resolves
+the activation method and handles replacement confirmation. Let it own those
+calls. See the [Svelte event examples](frontend/svelte/README.md) for observers.
+
+### Custom UI, including React, Vue and Solid
+
+Import the shared functions from `@tukagu/tauri`. If terms are enabled, read
+`getEulaStatus()` first. Show the agreement if needed, await `acceptEula()`
+only after an explicit user action, and proceed on confirmed acceptance.
+
+For the main license view, register the listener before loading. This example
+returns a synchronous cleanup function so teardown also works during setup.
+
+```ts
+import { loadLicense, onLicenseState, type LicenseState } from "@tukagu/tauri";
+
+export function observeLicense(
+  render: (state: LicenseState) => void,
+  fail: (error: unknown) => void,
+) {
+  let active = true;
+  let receivedUpdate = false;
+  let stop: (() => void) | undefined;
+
+  async function start() {
+    const unsubscribe = await onLicenseState(state => {
+      if (!active) return;
+      receivedUpdate = true;
+      render(state);
+    });
+    if (!active) {
+      unsubscribe();
+      return;
+    }
+    stop = unsubscribe;
+    const initial = await loadLicense();
+    if (active && !receivedUpdate) render(initial);
+  }
+
+  void start().catch(error => {
+    stop?.();
+    stop = undefined;
+    if (active) fail(error);
+  });
+  return () => { active = false; stop?.(); stop = undefined; };
+}
+```
+
+Call the returned cleanup function on unmount and before retrying setup.
+Use `isLicenseActive(state)` and `hasLicenseFeature(state, flag)` for display.
+Use the shared API for the remaining interactions.
+
+| Situation | Action |
+| --- | --- |
+| Unlicensed | Read `(await resolveLicenseControl()).license_control_type`. Keep activation and retry accessible. |
+| `sso` | Call `startLicenseLogin()` once. The plugin opens the system browser. |
+| `activation_key` | Validate email and key, then call `startLicenseActivationKey(email, key)`. Show validation beside each field, mark it with `aria-invalid`, link errors with `aria-describedby` and clear them on edit. |
+| `approved` | Apply the returned `state`. If absent, reload. Require an active license to reveal paid UI. |
+| `replacement_required` | Show available device details and allow cancellation. Only after confirmation call `confirmLicenseActivationReplacement(replacement_token)`. |
+| Deactivation | On explicit user request call `deactivateLicense()` and apply its result. Keep the seat on normal exit. |
+| Error or unknown status | Keep paid work blocked and show a retry action. Keep keys, tokens and browser sign-in URLs out of logs. |
+
+### Splash screens and multiple windows
+
+- `onLicenseState(handler)` passes a `LicenseState` directly. It wraps the
+  raw Tauri event `tukagu://license-state` (`LICENSE_STATE_EVENT`). Choose one
+  form per observer. Raw listeners read `event.payload`.
+- The plugin emits `tukagu://eula-state` (`EULA_STATE_EVENT`) after successful
+  explicit acceptance. Use `listen<EulaState>` from `@tauri-apps/api/event`
+  with the event constant and the `EulaState` type from `@tukagu/tauri`.
+- Events have no replay. Secondary windows should subscribe, then read
+  `getLicenseCached()` and, if configured, `getEulaStatus()`. Keep newer
+  event data if a snapshot arrives late. The initial cached license can be
+  unlicensed before the main view has called `loadLicense()`.
+- Reveal the main window once it can display the pending gate, agreement,
+  activation, app or retry screen. Waiting for a licensed event to dismiss a
+  splash can trap first-time users. Keep a route to activation in tray-first apps.
+
+## 7. Verify the integrated application
+
+Run the host's frontend checks, tests and build with its package manager.
+Run `cargo check --manifest-path src-tauri/Cargo.toml` and the
+host's Rust tests. Launch in development and inspect a packaged build on
+each supported target. Verify the installed native library loads and the
+intended windows can use the plugin.
+
+Use a disposable test product for seat changes. Exercise these paths.
+
+- Cold launch without a grant, activation, cancellation of replacement,
+  licensed restart, and an unavailable server with and without a valid cache.
+- Direct invocation of a protected Rust command while unlicensed, licensed
+  without the feature, and licensed with it. Verify side effects occur only
+  for allowed calls.
+- Resume, expiry, confirmed revocation on refresh and deactivation. Check
+  all windows update and remounts leave no duplicate listeners.
+- If enabled, verify agreement, relaunch and revised terms. Check the splash
+  and tray flows on denial, retry and success.
+
+Report the integration points, protected operations, package versions,
+targets exercised and any unverified checks. Consult the [plugin source](backend/src/lib.rs)
+and the [shared TypeScript API](frontend/shared/index.ts) for exact signatures.

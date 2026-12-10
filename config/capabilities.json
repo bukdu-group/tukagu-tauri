@@ -1,0 +1,6 @@
+{
+  "identifier": "tukagu-main",
+  "description": "Allow the trusted main window to manage licensing.",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "tukagu:default"]
+}

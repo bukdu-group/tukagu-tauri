@@ -1,0 +1,15 @@
+[package]
+name = "tauri-plugin-tukagu"
+version = "0.2.0"
+edition = "2021"
+links = "tauri-plugin-tukagu"
+publish = false
+
+[dependencies]
+tauri = { version = "2", default-features = false }
+tauri-plugin-opener = "2"
+tukagu = { path = "../../tukagu-rust", version = "0.2.0" }
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

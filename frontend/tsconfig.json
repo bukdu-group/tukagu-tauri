@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "strict": true, "noEmit": true, "moduleResolution": "Bundler",
+    "target": "ES2022", "module": "ESNext", "skipLibCheck": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["shared/**/*.ts", "svelte/**/*.ts", "svelte/**/*.svelte"]
+}

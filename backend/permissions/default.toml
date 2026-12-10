@@ -1,0 +1,15 @@
+[default]
+description = "Desktop license and EULA operations for trusted application windows."
+permissions = [
+  "allow-license-load",
+  "allow-license-cached",
+  "allow-license-control",
+  "allow-license-start-login",
+  "allow-license-activate-key-start",
+  "allow-license-activate-key-confirm",
+  "allow-license-deactivate",
+  "allow-license-latest-download-info",
+  "allow-license-heartbeat",
+  "allow-eula-status",
+  "allow-eula-accept",
+]
