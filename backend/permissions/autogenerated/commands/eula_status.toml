@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-eula-status"
+description = "Enables the eula_status command without any pre-configured scope."
+commands.allow = ["eula_status"]
+
+[[permission]]
+identifier = "deny-eula-status"
+description = "Denies the eula_status command without any pre-configured scope."
+commands.deny = ["eula_status"]

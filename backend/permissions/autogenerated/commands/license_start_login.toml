@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-license-start-login"
+description = "Enables the license_start_login command without any pre-configured scope."
+commands.allow = ["license_start_login"]
+
+[[permission]]
+identifier = "deny-license-start-login"
+description = "Denies the license_start_login command without any pre-configured scope."
+commands.deny = ["license_start_login"]

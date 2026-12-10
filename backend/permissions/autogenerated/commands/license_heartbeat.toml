@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-license-heartbeat"
+description = "Enables the license_heartbeat command without any pre-configured scope."
+commands.allow = ["license_heartbeat"]
+
+[[permission]]
+identifier = "deny-license-heartbeat"
+description = "Denies the license_heartbeat command without any pre-configured scope."
+commands.deny = ["license_heartbeat"]
