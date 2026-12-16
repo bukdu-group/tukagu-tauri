@@ -123,24 +123,35 @@ fn listen<R: Runtime>(
     Ok(())
 }
 
-pub fn init<R: Runtime>() -> TauriPlugin<R, Settings> {
-    build(None, None)
+pub fn init<R: Runtime>(
+    host_key: &'static str,
+    root_key: &'static str,
+) -> TauriPlugin<R, Settings> {
+    build(host_key, root_key, None, None)
 }
 
 /// Supply final terms from the host binary, for example with include_str!().
-pub fn init_with_eula<R: Runtime>(eula: Eula) -> TauriPlugin<R, Settings> {
-    build(Some(eula), None)
+pub fn init_with_eula<R: Runtime>(
+    host_key: &'static str,
+    root_key: &'static str,
+    eula: Eula,
+) -> TauriPlugin<R, Settings> {
+    build(host_key, root_key, Some(eula), None)
 }
 
 /// Upgrade a v1 installation using the directory selected by the native host.
 pub fn init_with_migration<R: Runtime>(
+    host_key: &'static str,
+    root_key: &'static str,
     legacy_data_dir: std::path::PathBuf,
     eula: Option<Eula>,
 ) -> TauriPlugin<R, Settings> {
-    build(eula, Some(legacy_data_dir))
+    build(host_key, root_key, eula, Some(legacy_data_dir))
 }
 
 fn build<R: Runtime>(
+    host_key: &'static str,
+    root_key: &'static str,
     terms: Option<Eula>,
     legacy_data_dir: Option<std::path::PathBuf>,
 ) -> TauriPlugin<R, Settings> {
@@ -161,15 +172,7 @@ fn build<R: Runtime>(
                 legacy_data_dir,
                 settings,
             };
-            let filename = if cfg!(windows) {
-                "tukagu_core.dll"
-            } else {
-                "libtukagu_core.dylib"
-            };
-            let path = app.path().resource_dir()?.join("tukagu").join(filename);
-            // SAFETY: the host bundles this native library as a trusted application resource.
-            // Neither an IPC argument nor remote configuration can select a library path.
-            let client = unsafe { Client::open(path, config) }?;
+            let client = Client::open(config, host_key, root_key)?;
             if !app.manage(client.clone()) {
                 return Err("Tukagu client already registered.".into());
             }

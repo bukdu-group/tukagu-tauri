@@ -30,14 +30,16 @@ Choose a compatible commit from the official
 host's existing pin or a [release](https://github.com/bukdu-group/tukagu-tauri/releases).
 Set `TUKAGU_REV` to its full 40-character commit SHA. Verify the commit has
 the root `package.json` for `@tukagu/tauri` and a `backend/Cargo.toml` that pins
-the official `tukagu-rust` Git dependency. Check [native downloads](https://github.com/bukdu-group/tukagu-rust/releases)
-for a matching library for each OS and CPU architecture. Verify the native
-checksum and signature. Report missing artifacts and continue with independent
-checks that do not require them.
+the official `tukagu` crate at 0.4.0. Follow the
+[shared CLI guide](https://github.com/bukdu-group/tukagu-rust/blob/v0.4.0/cli/README.md)
+to install GnuPG and the CLI in development and CI. Use a reviewed revision.
+Stop on missing or unverified assets. Preserve independent host checks.
 
 Run from the host app root using its existing package manager and lockfiles.
 
 ```sh
+cargo install --locked --git https://github.com/bukdu-group/tukagu-rust.git --tag v0.4.0 tukagu-cli
+tukagu sdk --version 0.4.0
 cargo add tauri-plugin-tukagu --manifest-path src-tauri/Cargo.toml \
   --git https://github.com/bukdu-group/tukagu-tauri.git --rev "${TUKAGU_REV}"
 npm install "github:bukdu-group/tukagu-tauri#${TUKAGU_REV}"
@@ -48,16 +50,20 @@ GitHub revision. Add `@tauri-apps/api@^2` if missing. Confirm both lockfiles
 resolve to the chosen Tauri commit. The plugin brings in the Rust SDK and
 manages one client. Use its re-exported `Client` for native guards.
 
-## 3. Bundle the library and configure Tauri
+## 3. Configure Tauri and the release pipeline
 
-Place the verified library in the app's resource inputs. Include the same
-step in CI, signing and packaging. The plugin resolves these paths relative
-to Tauri's resource directory at runtime.
-
-| Target | File in the host project | Installed resource path |
-| --- | --- | --- |
-| macOS | `src-tauri/tukagu/libtukagu_core.dylib` | `tukagu/libtukagu_core.dylib` |
-| Windows | `src-tauri/tukagu/tukagu_core.dll` | `tukagu/tukagu_core.dll` |
+The plugin statically links Tukagu. Remove previous Tukagu library resources.
+Use the app’s ML-DSA-65 signing pair for Tukagu or provision a development
+pair per the CLI guide. Obtain the issuer’s distinct ML-DSA-65 public key
+from the server operator over a trusted channel. Do not generate a root
+during integration. Embed only the two public keys in the Rust backend.
+In release CI run `tukagu sign` on the final signed and timestamped EXE or
+`.app/Contents/MacOS/<executable>`, then `tukagu publish` for that tenant,
+identifier and package version before distributing. Keep secret files and
+the app manage token in the trusted release environment. Preserve the existing
+Tauri signing, bundling and updater steps. Check the installed executable’s
+digest. Use a test product to register development builds. Never bypass the
+signature check for development.
 
 Merge the [configuration snippet](config/tauri.conf.json.snippet) into the
 effective Tauri configuration. Preserve other plugins and resources, including
@@ -72,8 +78,7 @@ any resource map. Replace both example values before launching.
       "protocol": "v2",
       "heartbeatFrequency": 0
     }
-  },
-  "bundle": { "resources": ["tukagu/"] }
+  }
 }
 ```
 
@@ -84,7 +89,7 @@ any resource map. Replace both example values before launching.
   version is required. Ask about mismatches before changing the product identity.
 - Leave `heartbeatFrequency` at zero unless the product calls for a heartbeat
   interval in seconds. The native client owns storage, refresh and expiry.
-  Keep server secrets, activation keys and arbitrary library paths out of config.
+  Keep server secrets, activation keys and signing material out of config.
 
 Merge [the capability example](config/capabilities.json) into the permissions
 for trusted local windows that use licensing. Replace `main` with actual labels.
@@ -95,7 +100,14 @@ and EULA acceptance. Leave remote web content outside that scope.
 
 ## 4. Register the plugin and protect native work
 
-Add `.plugin(tauri_plugin_tukagu::init())` once to the existing builder before
+Define `const HOST_KEY: &str = include_str!("../tukagu-host.pub");` and
+`const ROOT_KEY: &str = include_str!("../tukagu-root.pub");` in the Rust entry point.
+For v1 upgrades use `init_with_migration(HOST_KEY, ROOT_KEY, legacy_data_dir, terms)`
+in place of the regular initializer. Pass the absolute path to the previous
+profile containing p1 and p3, and `Option<Eula>`. Preserve the registered app
+ID and assigned tenant. Verify a first online refresh on the existing seat
+and a second offline launch. Leave the old files untouched.
+For a new install add `.plugin(tauri_plugin_tukagu::init(HOST_KEY, ROOT_KEY))` once to the existing builder before
 it runs. Preserve the app's setup, command registration and lifecycle hooks.
 The plugin handles browser opening, wake and focus events, and license updates.
 
@@ -123,9 +135,9 @@ by the webview, so authorize every protected operation in Rust.
 
 ## 5. Configure optional consent
 
-When the product has no EULA, use `init()` and skip EULA commands and screens.
-For an agreement supplied by Rust, replace `init()` with
-`init_with_eula(terms)` using the completed `tauri_plugin_tukagu::Eula`.
+When the product has no EULA, use `init(HOST_KEY, ROOT_KEY)` and skip EULA commands and screens.
+For an agreement supplied by Rust, replace `init(HOST_KEY, ROOT_KEY)` with
+`init_with_eula(HOST_KEY, ROOT_KEY, terms)` using the completed `tauri_plugin_tukagu::Eula`.
 For example, with the agreement at `src-tauri/eula.txt` and this code in
 `src-tauri/src/lib.rs`, construct the value as follows.
 
@@ -141,9 +153,9 @@ fn terms() -> tauri_plugin_tukagu::Eula {
 }
 ```
 
-The builder call is `.plugin(tauri_plugin_tukagu::init_with_eula(terms()))`.
+The builder call is `.plugin(tauri_plugin_tukagu::init_with_eula(HOST_KEY, ROOT_KEY, terms()))`.
 Supply the agreement once. If the host already supplies `plugins.tukagu.eula`,
-use `init()` with that configuration. The exported `EULA_TEMPLATE` is a
+use `init(HOST_KEY, ROOT_KEY)` with that configuration. The exported `EULA_TEMPLATE` is a
 starting point. Obtain final wording, replace all placeholders, and preserve
 the approved version and text. Changing either requires fresh consent.
 If consent is a prerequisite for protected native work, check it there too.
@@ -258,7 +270,7 @@ Use the shared API for the remaining interactions.
 Run the host's frontend checks, tests and build with its package manager.
 Run `cargo check --manifest-path src-tauri/Cargo.toml` and the
 host's Rust tests. Launch in development and inspect a packaged build on
-each supported target. Verify the installed native library loads and the
+each supported target. Verify the installed executable passes its signed manifest check and the
 intended windows can use the plugin.
 
 Use a disposable test product for seat changes. Exercise these paths.
