@@ -31,14 +31,14 @@ host's existing pin or a [release](https://github.com/bukdu-group/tukagu-tauri/r
 Set `TUKAGU_REV` to its full 40-character commit SHA. Verify the commit has
 the root `package.json` for `@tukagu/tauri` and a `backend/Cargo.toml` that pins
 the official `tukagu` crate at 0.4.0. Follow the
-[shared CLI guide](https://github.com/bukdu-group/tukagu-rust/blob/v0.4.0/cli/README.md)
+[shared CLI guide](https://github.com/bukdu-group/tukagu-cli#readme)
 to install GnuPG and the CLI in development and CI. Use a reviewed revision.
 Stop on missing or unverified assets. Preserve independent host checks.
 
 Run from the host app root using its existing package manager and lockfiles.
 
 ```sh
-cargo install --locked --git https://github.com/bukdu-group/tukagu-rust.git --tag v0.4.0 tukagu-cli
+cargo install --locked --git https://github.com/bukdu-group/tukagu-cli.git --tag v0.4.0 tukagu-cli
 tukagu sdk --version 0.4.0
 cargo add tauri-plugin-tukagu --manifest-path src-tauri/Cargo.toml \
   --git https://github.com/bukdu-group/tukagu-tauri.git --rev "${TUKAGU_REV}"

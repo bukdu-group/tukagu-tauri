@@ -22,7 +22,7 @@ cargo add tauri-plugin-tukagu --manifest-path src-tauri/Cargo.toml \
 npm install "github:bukdu-group/tukagu-tauri#${TUKAGU_REV}" @tauri-apps/api@^2
 ```
 
-1. Follow the [CLI guide](https://github.com/bukdu-group/tukagu-rust/blob/v0.4.0/cli/README.md)
+1. Follow the [CLI guide](https://github.com/bukdu-group/tukagu-cli#readme)
    to install the pinned CLI and run `tukagu sdk` before building. Store the
    developer’s ML-DSA-65 public key in `src-tauri/tukagu-host.pub` and the
    issuer’s trusted ML-DSA-65 public key in `src-tauri/tukagu-root.pub`. Merge the [plugin configuration](config/tauri.conf.json.snippet)
