@@ -12,29 +12,17 @@ Give a coding agent the [integration guide](AGENTS.md) and this prompt.
 
 ## Quick start
 
-Set `TUKAGU_REV` to the full commit SHA of a [Tukagu Tauri revision](https://github.com/bukdu-group/tukagu-tauri/commits/main/)
-with a matching [native library](https://github.com/bukdu-group/tukagu-rust/releases).
-Install both packages from that commit in your app root.
-
-```sh
-cargo add tauri-plugin-tukagu --manifest-path src-tauri/Cargo.toml \
-  --git https://github.com/bukdu-group/tukagu-tauri.git --rev "${TUKAGU_REV}"
-npm install "github:bukdu-group/tukagu-tauri#${TUKAGU_REV}" @tauri-apps/api@^2
-```
-
-1. Follow the [CLI guide](https://github.com/bukdu-group/tukagu-cli#readme)
-   to install the pinned CLI and run `tukagu sdk` before building. Store the
-   developer’s ML-DSA-65 public key in `src-tauri/tukagu-host.pub` and the
-   issuer’s trusted ML-DSA-65 public key in `src-tauri/tukagu-root.pub`. Merge the [plugin configuration](config/tauri.conf.json.snippet)
-   and [window permissions](config/capabilities.json) for trusted windows.
-2. Set the HTTPS origin and public tenant ID. Check that Tauri's identifier
-   matches the registered app ID and its app version has a positive major.
-3. Add `.plugin(tauri_plugin_tukagu::init(include_str!("../tukagu-host.pub"), include_str!("../tukagu-root.pub")))` to your Tauri builder.
+1. Follow the [CLI guide](https://github.com/bukdu-group/tukagu-cli#readme).
+   Run `tukagu login` and `tukagu setup .` at the app root. Use your package
+   manager to refresh the frontend lockfile. Check the issuer key independently
+   and merge [window permissions](config/capabilities.json) for trusted windows.
+2. Review the HTTPS origin and public tenant ID in the generated settings.
+   The Tauri identifier must match the registered product, with a positive major version.
+3. Add `.plugin(tauri_plugin_tukagu::init(include_str!("../../tukagu-host.pub"), include_str!("../../tukagu-root.pub")))` to your Tauri builder.
    To upgrade an existing v1 installation, use `init_with_migration(host_key,
    root_key, legacy_data_dir, terms)` with the previous absolute profile path
    and optional EULA. Allow a connection on first launch.
-4. Sign the final installed executable and publish its manifest per the CLI
-   guide before distributing. Each new build needs one online check.
+4. Run `tukagu register <executable>` after platform signing and before distributing. Each new build needs one online check.
    In Svelte 5, wrap the licensed part of your app at its root.
 
 ```svelte

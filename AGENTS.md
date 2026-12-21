@@ -23,51 +23,38 @@ links relative to this guide.
   requires a license or free features should remain available. Ask only for
   missing product decisions. Use developer-approved terms if a EULA is required.
 
-## 2. Install a pinned GitHub revision
+## 2. Set up the project
 
-Choose a compatible commit from the official
-[Tauri repository](https://github.com/bukdu-group/tukagu-tauri). Prefer the
-host's existing pin or a [release](https://github.com/bukdu-group/tukagu-tauri/releases).
-Set `TUKAGU_REV` to its full 40-character commit SHA. Verify the commit has
-the root `package.json` for `@tukagu/tauri` and a `backend/Cargo.toml` that pins
-the official `tukagu` crate at 0.4.0. Follow the
-[shared CLI guide](https://github.com/bukdu-group/tukagu-cli#readme)
-to install GnuPG and the CLI in development and CI. Use a reviewed revision.
-Stop on missing or unverified assets. Preserve independent host checks.
-
-Run from the host app root using its existing package manager and lockfiles.
+Install GnuPG and the reviewed CLI using the
+[shared CLI guide](https://github.com/bukdu-group/tukagu-cli#readme).
+Run from the project root containing `src-tauri`.
 
 ```sh
-cargo install --locked --git https://github.com/bukdu-group/tukagu-cli.git --tag v0.4.0 tukagu-cli
-tukagu sdk --version 0.4.0
-cargo add tauri-plugin-tukagu --manifest-path src-tauri/Cargo.toml \
-  --git https://github.com/bukdu-group/tukagu-tauri.git --rev "${TUKAGU_REV}"
-npm install "github:bukdu-group/tukagu-tauri#${TUKAGU_REV}"
+tukagu login
+tukagu setup .
 ```
 
-For Bun, pnpm or Yarn, use the corresponding add command with the same
-GitHub revision. Add `@tauri-apps/api@^2` if missing. Confirm both lockfiles
-resolve to the chosen Tauri commit. The plugin brings in the Rust SDK and
-manages one client. Use its re-exported `Client` for native guards.
+Review the pinned sources under `.tukagu/`, the desktop Cargo dependency
+and the local `@tukagu/tauri` frontend dependency. Run the host package
+manager to refresh its installation and lockfile. In CI restore the signed
+core using `tukagu setup --core-only --version 0.4.0`. Stop on missing
+or unverified assets. The plugin re-exports the Rust SDK’s `Client`.
 
 ## 3. Configure Tauri and the release pipeline
 
 The plugin statically links Tukagu. Remove previous Tukagu library resources.
-Use the app’s ML-DSA-65 signing pair for Tukagu or provision a development
-pair per the CLI guide. Obtain the issuer’s distinct ML-DSA-65 public key
-from the server operator over a trusted channel. Do not generate a root
-during integration. Embed only the two public keys in the Rust backend.
-In release CI run `tukagu sign` on the final signed and timestamped EXE or
-`.app/Contents/MacOS/<executable>`, then `tukagu publish` for that tenant,
-identifier and package version before distributing. Keep secret files and
+Setup writes `tukagu-host.pub` and `tukagu-root.pub` at the project root.
+Verify the issuer root independently with the server operator. Only public
+keys go in native code. Preserve all existing terms and licensing UI.
+Run `tukagu register <executable>` on the final signed and timestamped EXE
+or `.app/Contents/MacOS/<executable>` in the trusted release job. Keep secret files and
 the app manage token in the trusted release environment. Preserve the existing
 Tauri signing, bundling and updater steps. Check the installed executable’s
 digest. Use a test product to register development builds. Never bypass the
 signature check for development.
 
-Merge the [configuration snippet](config/tauri.conf.json.snippet) into the
-effective Tauri configuration. Preserve other plugins and resources, including
-any resource map. Replace both example values before launching.
+Check setup’s merged configuration against this [example](config/tauri.conf.json.snippet). Preserve other plugins and resources, including
+any resource map. Use the registered values.
 
 ```json
 {
@@ -100,8 +87,8 @@ and EULA acceptance. Leave remote web content outside that scope.
 
 ## 4. Register the plugin and protect native work
 
-Define `const HOST_KEY: &str = include_str!("../tukagu-host.pub");` and
-`const ROOT_KEY: &str = include_str!("../tukagu-root.pub");` in the Rust entry point.
+Define `const HOST_KEY: &str = include_str!("../../tukagu-host.pub");` and
+`const ROOT_KEY: &str = include_str!("../../tukagu-root.pub");` in the Rust entry point.
 For v1 upgrades use `init_with_migration(HOST_KEY, ROOT_KEY, legacy_data_dir, terms)`
 in place of the regular initializer. Pass the absolute path to the previous
 profile containing p1 and p3, and `Option<Eula>`. Preserve the registered app
