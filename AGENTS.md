@@ -25,13 +25,27 @@ links relative to this guide.
 
 ## 2. Set up the project
 
-Install GnuPG and the reviewed CLI using the
-[shared CLI guide](https://tukagu.com/developers/#cli).
-Run from the project root containing `src-tauri`.
+Fetch the [CLI guide](https://tukagu.com/developers.md#cli) with a shell tool.
+Run `tukagu --version` and install the verified CLI and GnuPG if missing.
+Run the commands yourself. Reuse the existing business, session and product.
+For signup and login, use a local interactive terminal (request a TTY).
+Run `tukagu account create` for a new business and `tukagu login` when
+authorization is needed. Use both commands without extra flags. Let the CLI
+open the default browser and the developer complete signup or approval.
+Do not launch or control the browser yourself. Never use browser automation
+or Computer Use. If the CLI cannot open the page, share the printed URL.
+Keep the code out of chat. If the terminal is hidden, have the developer
+run login in their own terminal. Use `tukagu product create`
+with explicit flags only for a confirmed new product.
+
+Run from the project root containing `src-tauri`. Match the Tauri identifier.
+Use the confirmed app ID for first setup. Add `--tenant TENANT_ID` for
+multiple businesses. On a configured checkout or in CI, omit `--app`
+and `--tenant` and restore the pinned core without login.
 
 ```sh
-tukagu login
-tukagu setup .
+tukagu setup . --app APP_ID --non-interactive
+tukagu verify .
 ```
 
 Review the pinned sources under `.tukagu/`, the desktop Cargo dependency
@@ -39,8 +53,7 @@ and the local `@tukagu/tauri` frontend dependency. Run the host package
 manager to refresh its installation and lockfile. Commit `tukagu.json` at
 the app root beside `src-tauri`, both public keys and the adapter sources.
 Exclude `.tukagu/core/` from Git. Cargo runs `tukagu verify` offline through
-the Rust adapter. In CI run `tukagu setup` from
-that root to restore the signed core at the project pin. Use
+the Rust adapter. Use
 `tukagu update` only for a requested core upgrade. Stop on missing
 or unverified assets. The plugin re-exports the Rust SDK’s `Client`.
 
