@@ -26,7 +26,7 @@ links relative to this guide.
 ## 2. Set up the project
 
 Install GnuPG and the reviewed CLI using the
-[shared CLI guide](https://github.com/bukdu-group/tukagu-cli#readme).
+[shared CLI guide](https://tukagu.com/developers/#cli).
 Run from the project root containing `src-tauri`.
 
 ```sh
@@ -37,9 +37,11 @@ tukagu setup .
 Review the pinned sources under `.tukagu/`, the desktop Cargo dependency
 and the local `@tukagu/tauri` frontend dependency. Run the host package
 manager to refresh its installation and lockfile. Commit `tukagu.json` at
-the app root beside `src-tauri`. In CI run `tukagu setup --core-only` from
+the app root beside `src-tauri`, both public keys and the adapter sources.
+Exclude `.tukagu/core/` from Git. Cargo runs `tukagu verify` offline through
+the Rust adapter. In CI run `tukagu setup` from
 that root to restore the signed core at the project pin. Use
-`tukagu setup --upgrade` only for a requested core upgrade. Stop on missing
+`tukagu update` only for a requested core upgrade. Stop on missing
 or unverified assets. The plugin re-exports the Rust SDK’s `Client`.
 
 ## 3. Configure Tauri and the release pipeline
