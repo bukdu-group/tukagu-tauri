@@ -10,7 +10,8 @@ repository = "https://github.com/bukdu-group/tukagu-tauri"
 [dependencies]
 tauri = { version = "2", default-features = false }
 tauri-plugin-opener = "2"
-tukagu = "=0.4.0"
+# Rust wrapper compatibility only. The application pins its native core in tukagu.json.
+tukagu = "0.4"
 serde = { version = "1", features = ["derive"] }
 
 [build-dependencies]

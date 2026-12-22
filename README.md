@@ -10,6 +10,15 @@ Give a coding agent the [integration guide](AGENTS.md) and this prompt.
 > configuration, guard paid Rust commands, add activation UI, verify the static
 > SDK in CI and sign the final host executable in the release workflow.
 
+## Core version
+
+Setup pins the signed native core in `tukagu.json` at the app root beside `src-tauri`.
+Commit that file and `.tukagu/`. Run `tukagu setup --core-only` there
+before CI builds. Use `tukagu setup --upgrade` for a newer compatible
+core. The CLI, Rust crate and Tauri plugin have independent versions.
+For a Rust adapter outside `.tukagu/rust`, set `TUKAGU_PROJECT` to the
+absolute path of the directory containing `tukagu.json` before running Cargo.
+
 ## Quick start
 
 1. Follow the [CLI guide](https://github.com/bukdu-group/tukagu-cli#readme).

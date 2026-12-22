@@ -36,8 +36,10 @@ tukagu setup .
 
 Review the pinned sources under `.tukagu/`, the desktop Cargo dependency
 and the local `@tukagu/tauri` frontend dependency. Run the host package
-manager to refresh its installation and lockfile. In CI restore the signed
-core using `tukagu setup --core-only --version 0.4.0`. Stop on missing
+manager to refresh its installation and lockfile. Commit `tukagu.json` at
+the app root beside `src-tauri`. In CI run `tukagu setup --core-only` from
+that root to restore the signed core at the project pin. Use
+`tukagu setup --upgrade` only for a requested core upgrade. Stop on missing
 or unverified assets. The plugin re-exports the Rust SDK’s `Client`.
 
 ## 3. Configure Tauri and the release pipeline
