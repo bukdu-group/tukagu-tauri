@@ -1,5 +1,17 @@
 # Integrate Tukagu into a Tauri 2 desktop app
 
+For the [Hello from Tukagu walkthrough](https://tukagu.com/developers.md#hello-from-tukagu),
+follow its order and use this guide for the integration details. Show each
+command before running it. Start with explicit CLI login, then let the
+developer try the app before adding licensing. Create an `activation_key`
+product and use `tukagu license grant --app APP_ID --email EMAIL --send-email`
+once with the confirmed recipient. Show the example EULA before the greeting.
+Use `init_with_eula` and an Activate button. Collect the email and masked key in
+the app and call `startLicenseActivationKey(email, key)`.
+Keep keys out of chat, commands and logs. Gate only color in native code.
+Have the developer try the locked feature and activate in the registered
+binary without opening a browser.
+
 Use this guide to install Tukagu in the developer's application. Make changes
 in the host repository. Examples assume a frontend at the app root and a
 native crate in `src-tauri/`. Adjust for the actual workspace. Resolve document
