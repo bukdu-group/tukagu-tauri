@@ -25,10 +25,10 @@ absolute path of the directory containing `tukagu.json` before running Cargo.
 ## Quick start
 
 1. Follow the [CLI guide](https://tukagu.com/developers/#cli).
-   Run `tukagu setup .` at the app root and approve access in the browser if asked. Use your package
-   manager to refresh the frontend lockfile. Check the issuer key independently
-   and merge [window permissions](config/capabilities.json) for trusted windows.
-2. Review the HTTPS origin and public tenant ID in the generated settings.
+   Run `tukagu setup .` at the app root and approve access in the browser if asked.
+   Use your package manager to refresh the frontend lockfile.
+   Merge [window permissions](config/capabilities.json) for trusted windows.
+2. Check the public tenant ID in the generated settings.
    The Tauri identifier must match the registered product, with a positive major version.
 3. Add `.plugin(tauri_plugin_tukagu::init(include_str!("../../tukagu-host.pub"), include_str!("../../tukagu-root.pub")))` to your Tauri builder.
    To upgrade an existing v1 installation, use `init_with_migration(host_key,

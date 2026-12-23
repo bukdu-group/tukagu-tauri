@@ -18,15 +18,15 @@ links relative to this guide.
 - Trace startup from the splash screen or tray to the main window. Locate
   existing licensing, route guards, background jobs, deep links and commands.
   Identify the operations that must be protected even when the UI is hidden.
-- Confirm the registered app ID, server HTTPS origin, paid
-  operations and any required feature names. Confirm whether the whole app
-  requires a license or free features should remain available. Ask only for
-  missing product decisions. Use developer-approved terms if a EULA is required.
+- Confirm the registered app ID, paid operations and any required feature names.
+  Confirm whether the whole app requires a license or free features should
+  remain available. Ask only for missing product decisions.
+  Use developer-approved terms if a EULA is required.
 
 ## 2. Set up the project
 
 Fetch the [CLI guide](https://tukagu.com/developers.md#cli) with a shell tool.
-Run `tukagu --version`. Use a verified CLI 0.5.0 or newer and install GnuPG if missing.
+Run `tukagu --version`. Use a verified CLI 0.5.1 or newer and install GnuPG if missing.
 Run the commands locally. Reuse the existing business, session and product.
 First setup, product creation and registration open the default browser
 automatically when needed. Leave the command running while the developer
@@ -59,7 +59,7 @@ or unverified assets. The plugin re-exports the Rust SDK’s `Client`.
 
 The plugin statically links Tukagu. Remove previous Tukagu library resources.
 Setup writes `tukagu-host.pub` and `tukagu-root.pub` at the project root.
-Verify the issuer root independently with the server operator. Only public
+Setup automatically verifies the tukagu.com issuer key. Only public
 keys go in native code. Preserve all existing terms and licensing UI.
 Run `tukagu register <executable>` on the final signed and timestamped EXE
 or `.app/Contents/MacOS/<executable>` in the trusted release job. Keep secret files and
@@ -75,7 +75,7 @@ any resource map. Use the registered values.
 {
   "plugins": {
     "tukagu": {
-      "apiBase": "https://example.invalid",
+      "apiBase": "https://tukagu.com",
       "publicTenantId": "your-public-tenant",
       "protocol": "v2",
       "heartbeatFrequency": 0
@@ -84,8 +84,7 @@ any resource map. Use the registered values.
 }
 ```
 
-- Use an HTTPS origin with an optional port. Omit API paths, query parameters,
-  credentials and fragments. Keep the tenant ID exactly as registered.
+- Keep `apiBase` at `https://tukagu.com` and the tenant ID exactly as registered.
 - The plugin reads the app ID from Tauri's `identifier` and the version from
   its package information. Verify both against the product. A positive major
   version is required. Ask about mismatches before changing the product identity.
