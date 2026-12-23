@@ -25,7 +25,7 @@ absolute path of the directory containing `tukagu.json` before running Cargo.
 ## Quick start
 
 1. Follow the [CLI guide](https://tukagu.com/developers/#cli).
-   Run `tukagu login` and `tukagu setup .` at the app root. Use your package
+   Run `tukagu setup .` at the app root and approve access in the browser if asked. Use your package
    manager to refresh the frontend lockfile. Check the issuer key independently
    and merge [window permissions](config/capabilities.json) for trusted windows.
 2. Review the HTTPS origin and public tenant ID in the generated settings.
