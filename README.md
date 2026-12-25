@@ -14,7 +14,7 @@ Give a coding agent the [integration guide](AGENTS.md) and this prompt.
 
 Setup pins the signed native core in `tukagu.json` at the app root beside `src-tauri`.
 Commit that file, both public keys and the adapter sources under `.tukagu/`.
-Leave the generated `.tukagu/core/` directory out of Git. In CI run
+Core versions are shared across projects for the current user. In CI run
 `tukagu setup` at the same root to restore the pin without signing in.
 Cargo runs `tukagu verify` offline before linking the static library.
 Use `tukagu update --core-only` to upgrade Core or `tukagu use X.Y.Z` to
