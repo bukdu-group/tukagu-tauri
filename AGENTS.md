@@ -56,7 +56,7 @@ manager to refresh its installation and lockfile. Commit `tukagu.json` at
 the app root beside `src-tauri`, both public keys and the adapter sources.
 Exclude `.tukagu/core/` from Git. Cargo runs `tukagu verify` offline through
 the Rust adapter. Use
-`tukagu update` only for a requested core upgrade. Stop on missing
+`tukagu update --core-only` only for a requested core upgrade. Stop on missing
 or unverified assets. The plugin re-exports the Rust SDK’s `Client`.
 
 ## 3. Configure Tauri and the release pipeline
