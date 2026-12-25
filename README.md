@@ -30,6 +30,13 @@ absolute path of the directory containing `tukagu.json` before running Cargo.
    Merge [window permissions](config/capabilities.json) for trusted windows.
 2. Check the public tenant ID in the generated settings.
    The Tauri identifier must match the registered product, with a positive major version.
+   The plugin uses `app.path().app_data_dir()/licensing` as its license root.
+   Set `plugins.tukagu.licenseDataDir` to an absolute path to override it.
+   For a path known only at runtime, call `init_with_directories(host_key,
+   root_key, license_data_dir, legacy_data_dir, terms)` instead of `init`.
+   The runtime override takes priority over the plugin setting. If neither
+   is supplied and Tauri cannot resolve a directory, Core uses the OS data
+   directory plus `<appId>/licensing`. Core adds a per-product namespace.
 3. Add `.plugin(tauri_plugin_tukagu::init(include_str!("../../tukagu-host.pub"), include_str!("../../tukagu-root.pub")))` to your Tauri builder.
    To upgrade an existing v1 installation, use `init_with_migration(host_key,
    root_key, legacy_data_dir, terms)` with the previous absolute profile path

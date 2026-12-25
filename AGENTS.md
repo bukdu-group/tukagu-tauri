@@ -92,6 +92,11 @@ any resource map. Use the registered values.
 - The plugin reads the app ID from Tauri's `identifier` and the version from
   its package information. Verify both against the product. A positive major
   version is required. Ask about mismatches before changing the product identity.
+- License storage defaults to Tauri’s app data directory under `licensing`.
+  For a custom root, use an absolute `plugins.tukagu.licenseDataDir` or
+  supply the path at runtime with `init_with_directories(host_key, root_key,
+  license_data_dir, legacy_data_dir, terms)`. The runtime path takes priority.
+  Keep the legacy profile separate as a read-only import source.
 - Leave `heartbeatFrequency` at zero unless the product calls for a heartbeat
   interval in seconds. The native client owns storage, refresh and expiry.
   Keep server secrets, activation keys and signing material out of config.

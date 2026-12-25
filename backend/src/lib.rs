@@ -1,5 +1,6 @@
 //! Tauri 2 desktop adapter for the Tukagu Rust SDK.
 use std::{
+    path::PathBuf,
     sync::{
         atomic::{AtomicBool, Ordering},
         Arc,
@@ -127,7 +128,7 @@ pub fn init<R: Runtime>(
     host_key: &'static str,
     root_key: &'static str,
 ) -> TauriPlugin<R, Settings> {
-    build(host_key, root_key, None, None)
+    build(host_key, root_key, None, None, None)
 }
 
 /// Supply final terms from the host binary, for example with include_str!().
@@ -136,30 +137,61 @@ pub fn init_with_eula<R: Runtime>(
     root_key: &'static str,
     eula: Eula,
 ) -> TauriPlugin<R, Settings> {
-    build(host_key, root_key, Some(eula), None)
+    build(host_key, root_key, Some(eula), None, None)
 }
 
 /// Upgrade a v1 installation using the directory selected by the native host.
 pub fn init_with_migration<R: Runtime>(
     host_key: &'static str,
     root_key: &'static str,
-    legacy_data_dir: std::path::PathBuf,
+    legacy_data_dir: PathBuf,
     eula: Option<Eula>,
 ) -> TauriPlugin<R, Settings> {
-    build(host_key, root_key, eula, Some(legacy_data_dir))
+    build(host_key, root_key, eula, Some(legacy_data_dir), None)
+}
+
+/// Set an absolute license storage root at runtime, e.g. for a custom profile.
+/// The optional legacy directory is a separate, read-only import source.
+pub fn init_with_directories<R: Runtime>(
+    host_key: &'static str,
+    root_key: &'static str,
+    license_data_dir: PathBuf,
+    legacy_data_dir: Option<PathBuf>,
+    eula: Option<Eula>,
+) -> TauriPlugin<R, Settings> {
+    build(
+        host_key,
+        root_key,
+        eula,
+        legacy_data_dir,
+        Some(license_data_dir),
+    )
+}
+
+fn storage_root(
+    explicit: Option<PathBuf>,
+    app_dir: impl FnOnce() -> Option<PathBuf>,
+) -> Option<PathBuf> {
+    // Leave the field unset when Tauri has no directory. Core can use the app ID.
+    explicit.or_else(|| app_dir().map(|path| path.join("licensing")))
 }
 
 fn build<R: Runtime>(
     host_key: &'static str,
     root_key: &'static str,
     terms: Option<Eula>,
-    legacy_data_dir: Option<std::path::PathBuf>,
+    legacy_data_dir: Option<PathBuf>,
+    license_data_dir: Option<PathBuf>,
 ) -> TauriPlugin<R, Settings> {
     let stop = Arc::new(AtomicBool::new(false));
     let listener_stop = stop.clone();
     Builder::<R, Settings>::new("tukagu")
         .setup(move |app, api| {
             let mut settings = api.config().clone();
+            settings.license_data_dir =
+                storage_root(license_data_dir.or(settings.license_data_dir), || {
+                    app.path().app_data_dir().ok()
+                });
             if let Some(terms) = terms {
                 if settings.eula.is_some() {
                     return Err("Supply the EULA only once.".into());
@@ -209,4 +241,26 @@ fn build<R: Runtime>(
             _ => {}
         })
         .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn explicit_storage_precedes_tauri_and_missing_framework_path_defers_to_core() {
+        let base = std::env::temp_dir().join("editor");
+        let custom = base.join("custom");
+        assert_eq!(
+            storage_root(Some(custom.clone()), || panic!(
+                "unexpected framework lookup"
+            )),
+            Some(custom)
+        );
+        assert_eq!(
+            storage_root(None, || Some(base.clone())),
+            Some(base.join("licensing"))
+        );
+        assert_eq!(storage_root(None, || None), None);
+    }
 }
