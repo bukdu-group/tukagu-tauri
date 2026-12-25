@@ -25,7 +25,7 @@ links relative to this guide.
 
 ## 2. Set up the project
 
-Check `tukagu --version` and confirm `tukagu key --help` includes `add`.
+Check `tukagu --version` and confirm `tukagu install --help` lists `core` and `sdk`.
 For installation or command help, fetch the
 [CLI reference](https://tukagu.com/developers/cli.md) with a shell tool.
 Use a verified CLI 0.6.0 or newer and install GnuPG if missing.
@@ -54,10 +54,11 @@ tukagu verify .
 Review the pinned sources under `.tukagu/`, the desktop Cargo dependency
 and the local `@tukagu/tauri` frontend dependency. Run the host package
 manager to refresh its installation and lockfile. Commit `tukagu.json` at
-the app root beside `src-tauri`, both public keys and the adapter sources.
-Core installations are shared per user. Cargo runs `tukagu verify` offline through
+the app root beside `src-tauri`, both public keys and `.gitignore` changes.
+Keep generated adapters local. Run setup before package installation in CI.
+Use `tukagu update sdk` for requested SDK updates. Cargo runs `tukagu verify` offline through
 the Rust adapter. Use
-`tukagu update --core-only` only for a requested core upgrade. Stop on missing
+`tukagu update core` only for a requested core upgrade. Stop on missing
 or unverified assets. The plugin re-exports the Rust SDK’s `Client`.
 
 ## 3. Configure Tauri and the release pipeline
