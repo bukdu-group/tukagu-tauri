@@ -23,6 +23,12 @@ Outside a project it updates only the CLI. To update one component, use
 To pin an exact version use `tukagu use core X.Y.Z` or `tukagu use sdk X.Y.Z`.
 The SDK version covers Rust, Tauri and CMake.
 
+With Core 0.7.0 and SDK 0.5.0 or later, `LicenseGate` lets the user choose
+which device to replace when a seat reaches its limit. For a custom UI, show
+the returned `devices` and pass the selected ID to
+`confirmLicenseActivationReplacement(replacementToken, device.id)`.
+Single-device prompts still accept just the token.
+
 For a Rust adapter outside `.tukagu/rust`, set `TUKAGU_PROJECT` to the
 absolute path of the directory containing `tukagu.json` before running Cargo.
 

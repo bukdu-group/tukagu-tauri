@@ -23,7 +23,14 @@ export type LicenseControl = {
   license_control_type: "sso" | "activation_key";
 };
 
+export type ReplacementDevice = {
+  id: string;
+  name?: string | null;
+  last_seen_at?: string | null;
+};
+
 export type LicenseActivationResult = {
+  devices?: ReplacementDevice[];
   status: "approved" | "replacement_required" | string;
   state?: LicenseState | null;
   message?: string | null;
@@ -75,10 +82,13 @@ export async function startLicenseActivationKey(
 
 export async function confirmLicenseActivationReplacement(
   replacementToken: string,
+  deviceId?: string,
 ): Promise<LicenseActivationResult> {
-  return (await invoke("plugin:tukagu|license_activate_key_confirm", {
-    replacementToken,
-  })) as LicenseActivationResult;
+  if (deviceId !== undefined && !deviceId.trim()) throw new Error("Choose a device to replace.");
+  return await invoke<LicenseActivationResult>(
+    "plugin:tukagu|license_activate_key_confirm",
+    deviceId === undefined ? { replacementToken } : { replacementToken, deviceId },
+  );
 }
 
 export async function deactivateLicense(): Promise<LicenseState> {

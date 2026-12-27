@@ -13,7 +13,7 @@ use tauri::{
 };
 pub use tukagu::{
     Client, Config, Eula, EulaState, LatestDownloadInfo, LicenseActivationResult,
-    LicenseControlResponse, LicenseState, Settings, EULA_TEMPLATE,
+    LicenseControlResponse, LicenseState, ReplacementDevice, Settings, EULA_TEMPLATE,
 };
 
 async fn blocking<T: Send + 'static>(
@@ -63,8 +63,13 @@ async fn license_activate_key_start(
 async fn license_activate_key_confirm(
     client: State<'_, Client>,
     replacement_token: String,
+    device_id: Option<String>,
 ) -> Result<LicenseActivationResult, String> {
-    blocking(client, move |c| c.confirm_replacement(&replacement_token)).await
+    blocking(client, move |c| match device_id {
+        Some(id) => c.confirm_replacement_for_device(&replacement_token, &id),
+        None => c.confirm_replacement(&replacement_token),
+    })
+    .await
 }
 
 #[tauri::command]

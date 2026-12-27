@@ -17,10 +17,13 @@ test("expired or unlicensed snapshots cannot grant a feature", () => {
 test("activation and consent target the plugin with camelCase IPC arguments", async () => {
   await sdk.startLicenseActivationKey("user@example.invalid", "example");
   await sdk.confirmLicenseActivationReplacement("test-token");
+  await sdk.confirmLicenseActivationReplacement("test-token", "second-device");
+  await expect(sdk.confirmLicenseActivationReplacement("test-token", " ")).rejects.toThrow("Choose a device");
   await sdk.acceptEula();
   expect(requests).toEqual([
     ["plugin:tukagu|license_activate_key_start", { email: "user@example.invalid", activationKey: "example" }],
     ["plugin:tukagu|license_activate_key_confirm", { replacementToken: "test-token" }],
+    ["plugin:tukagu|license_activate_key_confirm", { replacementToken: "test-token", deviceId: "second-device" }],
     ["plugin:tukagu|eula_accept", undefined],
   ]);
 });

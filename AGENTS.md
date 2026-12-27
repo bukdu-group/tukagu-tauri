@@ -257,8 +257,8 @@ Use the shared API for the remaining interactions.
 | `sso` | Call `startLicenseLogin()` once. The plugin opens the system browser. |
 | `activation_key` | Validate email and key, then call `startLicenseActivationKey(email, key)`. Show validation beside each field, mark it with `aria-invalid`, link errors with `aria-describedby` and clear them on edit. |
 | `approved` | Apply the returned `state`. If absent, reload. Require an active license to reveal paid UI. |
-| `replacement_required` | Show available device details and allow cancellation. Only after confirmation call `confirmLicenseActivationReplacement(replacement_token)`. |
-| Deactivation | On explicit user request call `deactivateLicense()` and apply its result. Keep the seat on normal exit. |
+| `replacement_required` | Show device details and offer cancellation. If multiple devices are offered, require an explicit choice and call `confirmLicenseActivationReplacement(replacement_token, device.id)` after confirmation. For a single device or an older prompt, confirm with just the token. |
+| Deactivation | On explicit user request call `deactivateLicense()` and apply its result. With per-seat activation keys, the key stays assigned to the seat. Keep the device active on normal exit. |
 | Error or unknown status | Keep paid work blocked and show a retry action. Keep keys, tokens and browser sign-in URLs out of logs. |
 
 ### Splash screens and multiple windows
