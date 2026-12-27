@@ -4,7 +4,8 @@ Add licensing to a macOS or Windows desktop app. The Rust plugin handles the
 native client and browser sign-in. Use the TypeScript API with your frontend,
 or use the included Svelte 5 activation and EULA screens.
 
-Give a coding agent the [integration guide](AGENTS.md) and this prompt.
+After `tukagu setup` and `tukagu verify`, give a coding agent the installed
+`.tukagu/AGENTS.md` and this prompt.
 
 > Integrate Tukagu in my Tauri app using the guide. Use the registered product
 > configuration, guard paid Rust commands, add activation UI, verify the static
@@ -72,4 +73,4 @@ from `@tukagu/tauri`. In Rust, guard each paid operation with `require_license()
 or `require_feature(...)` on the plugin's managed `Client`.
 
 [Svelte and state events](frontend/svelte/README.md) · [TypeScript API](frontend/shared/index.ts) ·
-[Agent integration guide](AGENTS.md)
+[SDK releases](https://github.com/bukdu-group/tukagu-releases/releases)

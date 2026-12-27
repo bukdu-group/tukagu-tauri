@@ -11,7 +11,7 @@ links relative to this guide.
   config, platform overrides, enabled capabilities and real window labels.
   Find the frontend entry point, package manager, lockfiles and release workflow.
   For Rust desktop apps outside Tauri, use the
-  [Rust guide](https://github.com/bukdu-group/tukagu-rust/blob/main/AGENTS.md).
+  guide installed by `tukagu setup` in the Rust project’s `.tukagu/AGENTS.md`.
 - Target macOS and Windows. In a shared desktop/mobile project, scope the
   plugin dependency, registration, resources and UI to supported desktop
   targets. Preserve existing mobile purchase flows. Report unsupported targets.
@@ -25,10 +25,13 @@ links relative to this guide.
 
 ## 2. Set up the project
 
-Check `tukagu --version` and confirm `tukagu install --help` lists `core` and `sdk`.
+This guide ships with the signed SDK in `.tukagu/AGENTS.md`. After setup,
+run `tukagu verify .` before using it. If setup and verification just
+succeeded, continue with the integration steps below.
+Check `tukagu --version` and confirm `tukagu install --help` lists `--framework`.
 For installation or command help, fetch the
 [CLI reference](https://tukagu.com/developers/cli.md) with a shell tool.
-Use a verified CLI 0.6.0 or newer and install GnuPG if missing.
+Use the latest signed CLI and install GnuPG if missing.
 For first setup, reuse the session, business and product already confirmed
 in this workflow. Skip discovery for a configured checkout.
 
@@ -74,7 +77,7 @@ Tauri signing, bundling and updater steps. Check the installed executable’s
 digest. Use a test product to register development builds. Never bypass the
 signature check for development.
 
-Check setup’s merged configuration against this [example](config/tauri.conf.json.snippet). Preserve other plugins and resources, including
+Check setup’s merged configuration against `.tukagu/tauri/config/tauri.conf.json.snippet`. Preserve other plugins and resources, including
 any resource map. Use the registered values.
 
 ```json
@@ -103,7 +106,7 @@ any resource map. Use the registered values.
   interval in seconds. The native client owns storage, refresh and expiry.
   Keep server secrets, activation keys and signing material out of config.
 
-Merge [the capability example](config/capabilities.json) into the permissions
+Merge `.tukagu/tauri/config/capabilities.json` into the permissions
 for trusted local windows that use licensing. Replace `main` with actual labels.
 Include `tukagu:default`, `core:event:allow-listen` and `core:event:allow-unlisten`
 where needed. Check any explicit capability allowlist and keep the permissions
@@ -201,7 +204,7 @@ shown below. Omit the outer gate and its import when terms are disabled.
 Use the app's own child component and branding. `LicenseGate` also accepts
 `logoSrc`, `purchaseUrl` and `activationPrompt`. It subscribes, loads, resolves
 the activation method and handles replacement confirmation. Let it own those
-calls. See the [Svelte event examples](frontend/svelte/README.md) for observers.
+calls. See `.tukagu/tauri/frontend/svelte/README.md` for observers.
 
 ### Custom UI, including React, Vue and Solid
 
@@ -298,5 +301,5 @@ Use a disposable test product for seat changes. Exercise these paths.
   and tray flows on denial, retry and success.
 
 Report the integration points, protected operations, package versions,
-targets exercised and any unverified checks. Consult the [plugin source](backend/src/lib.rs)
-and the [shared TypeScript API](frontend/shared/index.ts) for exact signatures.
+targets exercised and any unverified checks. Consult `.tukagu/tauri/backend/src/lib.rs`
+and `.tukagu/tauri/frontend/shared/index.ts` for exact signatures.
