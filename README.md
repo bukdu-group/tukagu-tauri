@@ -21,7 +21,9 @@ Run `tukagu update` in the project to update the CLI, Core and SDK together.
 Outside a project it updates only the CLI. To update one component, use
 `tukagu update cli`, `tukagu update core` or `tukagu update sdk`.
 To pin an exact version use `tukagu use core X.Y.Z` or `tukagu use sdk X.Y.Z`.
-The SDK version covers Rust, Tauri and CMake.
+The Tauri SDK version covers the frontend and backend. Each Tauri release
+includes the Rust wrapper pinned in `backend/rust-sdk.json`. A new Rust
+release leaves existing Tauri projects unchanged.
 
 With Core 0.7.0 and SDK 0.5.0 or later, `LicenseGate` lets the user choose
 which device to replace when a seat reaches its limit. For a custom UI, show
