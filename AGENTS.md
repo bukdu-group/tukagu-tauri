@@ -74,8 +74,8 @@ Run `tukagu register <executable>` on the final signed and timestamped EXE
 or `.app/Contents/MacOS/<executable>` in the trusted release job. Keep secret files and
 the app manage token in the trusted release environment. Preserve the existing
 Tauri signing, bundling and updater steps. Check the installed executable’s
-digest. Use a test product to register development builds. Never bypass the
-signature check for development.
+digest. Use Dev Core for offline simulation. Use a disposable test product
+for end-to-end checks of registered production builds.
 
 Check setup’s merged configuration against `.tukagu/tauri/config/tauri.conf.json.snippet`. Preserve other plugins and resources, including
 any resource map. Use the registered values.
@@ -303,3 +303,56 @@ Use a disposable test product for seat changes. Exercise these paths.
 Report the integration points, protected operations, package versions,
 targets exercised and any unverified checks. Consult `.tukagu/tauri/backend/src/lib.rs`
 and `.tukagu/tauri/frontend/shared/index.ts` for exact signatures.
+
+## Test licensing locally
+
+In the configured project, run `tukagu dev status` first. Use `tukagu dev on`
+and rebuild to link the offline simulator. This works with debug and optimized
+builds. A missing `tukagu-dev.json` selects Production Core. The file lives
+beside `tukagu.json`. Your team decides whether to commit it. It holds only
+simulated settings. Never put credentials in it.
+
+```sh
+tukagu dev on
+tukagu dev reset
+tukagu verify --verbose
+```
+
+Launch the rebuilt app. For first run, accept the test agreement if present,
+then enter `tester@example.test` and one of these Dev Core keys.
+
+| Test activation key | Expected result |
+| --- | --- |
+| `TUKAGU-TEST-SUCCESS` | Activate and allow licensed work |
+| `TUKAGU-TEST-EXPIRED` | Expire the license and deny access |
+| `TUKAGU-TEST-REVOKED` | Revoke the license and deny access |
+| `TUKAGU-TEST-LIMIT` | Offer to replace a test laptop and activate only after confirmation |
+| `TUKAGU-TEST-ERROR` | Simulate a network error without changing the license |
+
+Use any other dummy value to test an invalid key. Never enter a real key.
+For browser testing, select `tukagu dev auth sso` with an unlicensed state
+and open sign-in. The temporary loopback page offers test outcomes, including
+cancellation. It requires no credentials and expires after two minutes.
+
+| Command | Values | Initial setting |
+| --- | --- | --- |
+| `tukagu dev license` | `licensed`, `unlicensed`, `expired`, `revoked` | `unlicensed` |
+| `tukagu dev auth` | `activation-key`, `sso` | `activation-key` |
+| `tukagu dev eula` | `unaccepted`, `accepted` | `unaccepted` |
+| `tukagu dev network` | `online`, `offline` | `online` |
+| `tukagu dev features` | A comma-separated list such as `core,export`, or `--clear` | `core` |
+
+Use `tukagu dev status` to inspect the settings. `tukagu dev reset` restores
+the initial settings and keeps the current build selection. Acceptance and
+activation persist across launches. CLI changes apply to the running Dev
+Core on the next read and through its change listener. Use the app's
+normal reload flow for screens that read consent or activation method once.
+Try `tukagu dev license revoked` during a licensed operation and verify
+that the next protected action is denied. Simulated offline operation keeps
+an existing grant and prevents new activation. No test operation consumes
+a seat or contacts the production service.
+
+**Before distribution**, run `tukagu dev off`, rebuild, perform platform
+signing and run `tukagu register --auto --dry-run` on the final package's
+executable or release folder. Registration checks the actual binary. Changing
+the setting leaves existing binaries unchanged. Never ship a Dev Core build.
