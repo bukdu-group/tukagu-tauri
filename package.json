@@ -1,6 +1,6 @@
 {
   "name": "@tukagu/tauri",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "type": "module",
   "description": "Tukagu licensing for Tauri 2 with a framework-independent TypeScript API",
   "repository": {
