@@ -1,8 +1,8 @@
 # Tukagu for Tauri 2
 
 Add licensing to a macOS or Windows desktop app. The Rust plugin handles the
-native client and browser sign-in. Use the TypeScript API with your frontend,
-or use the included Svelte 5 activation and EULA screens.
+native client and browser sign-in. Build the licensing screens in your
+frontend using the TypeScript API and the [SDK guide](AGENTS.md).
 
 After `tukagu setup` and `tukagu verify`, give a coding agent the installed
 `.tukagu/AGENTS.md` and this prompt.
@@ -26,9 +26,10 @@ The Tauri SDK version covers the frontend and backend. Each Tauri release
 includes the Rust wrapper pinned in `backend/rust-sdk.json`. A new Rust
 release leaves existing Tauri projects unchanged.
 
-With Core 0.7.0 and SDK 0.5.0 or later, `LicenseGate` lets the user choose
-which device to replace when a seat reaches its limit. For a custom UI, show
-the returned `devices` and pass the selected ID to
+When a seat reaches its device limit, show
+a table of device names, short IDs and local offline expiration times.
+Convert `device.offline_until` from Unix seconds and show “Unknown” for a
+null or missing value. After confirmation pass the selected ID to
 `confirmLicenseActivationReplacement(replacementToken, device.id)`.
 Single-device prompts still accept just the token.
 
@@ -55,24 +56,13 @@ absolute path of the directory containing `tukagu.json` before running Cargo.
    root_key, legacy_data_dir, terms)` with the previous absolute profile path
    and optional EULA. Allow a connection on first launch.
 4. Run `tukagu register <executable>` after platform signing and before distributing. Each new build needs one online check.
-   In Svelte 5, wrap the licensed part of your app at its root.
+5. Implement the [default licensing layouts](AGENTS.md#default-licensing-layouts)
+   with your app's components. If terms are enabled, check acceptance first.
+   Then subscribe with `onLicenseState(handler)` before calling `loadLicense()`
+   from `@tukagu/tauri`. In Rust, guard each paid operation with `require_license()`
+   or `require_feature(...)` on the plugin's managed `Client`.
 
-```svelte
-<script lang="ts">
-  import { LicenseGate } from "@tukagu/tauri/svelte";
-  import Editor from "./Editor.svelte";
-</script>
-
-<LicenseGate appName="Example Editor">
-  <Editor />
-</LicenseGate>
-```
-
-For a custom UI, subscribe with `onLicenseState(handler)` before calling `loadLicense()`
-from `@tukagu/tauri`. In Rust, guard each paid operation with `require_license()`
-or `require_feature(...)` on the plugin's managed `Client`.
-
-[Svelte and state events](frontend/svelte/README.md) · [TypeScript API](frontend/shared/index.ts) ·
+[State events](AGENTS.md#6-connect-the-frontend) · [TypeScript API](frontend/shared/index.ts) ·
 [SDK releases](https://github.com/bukdu-group/tukagu-releases/releases)
 
 ## Test licensing locally
@@ -103,7 +93,8 @@ then enter `tester@example.test` and one of these Dev Core keys.
 | `TUKAGU-TEST-SUCCESS` | Activate and allow licensed work |
 | `TUKAGU-TEST-EXPIRED` | Expire the license and deny access |
 | `TUKAGU-TEST-REVOKED` | Revoke the license and deny access |
-| `TUKAGU-TEST-LIMIT` | Offer to replace a test laptop and activate only after confirmation |
+| `TUKAGU-TEST-LIMIT` | Choose between Test laptop and Test desktop, compare offline expiration times and confirm the transfer |
+| `TUKAGU-TEST-OCCUPIED` | Show a slot occupied by an offline device, with a retry time one hour from now |
 | `TUKAGU-TEST-ERROR` | Simulate a network error without changing the license |
 
 Use any other dummy value to test an invalid key. Never enter a real key.

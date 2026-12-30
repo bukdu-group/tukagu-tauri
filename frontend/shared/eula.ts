@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./ipc";
 
 export const EULA_STATE_EVENT = "tukagu://eula-state";
 

@@ -1,10 +1,11 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke, TukaguError } from "./ipc";
 import { listen } from "@tauri-apps/api/event";
 
 export const LICENSE_STATE_EVENT = "tukagu://license-state";
 
 export type LicenseState = {
   is_licensed: boolean;
+  license_code?: string | null;
   license_status?: string | null;
   heartbeat_frequency?: number;
   next_check_at?: number | null;
@@ -27,6 +28,8 @@ export type ReplacementDevice = {
   id: string;
   name?: string | null;
   last_seen_at?: string | null;
+  /** End of this device's offline access in Unix seconds, if known. */
+  offline_until?: number | null;
 };
 
 export type LicenseActivationResult = {
@@ -84,7 +87,7 @@ export async function confirmLicenseActivationReplacement(
   replacementToken: string,
   deviceId?: string,
 ): Promise<LicenseActivationResult> {
-  if (deviceId !== undefined && !deviceId.trim()) throw new Error("Choose a device to replace.");
+  if (deviceId !== undefined && !deviceId.trim()) throw new TukaguError("invalid_device", "Choose a device to replace.");
   return await invoke<LicenseActivationResult>(
     "plugin:tukagu|license_activate_key_confirm",
     deviceId === undefined ? { replacementToken } : { replacementToken, deviceId },

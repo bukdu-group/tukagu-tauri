@@ -12,38 +12,41 @@ use tauri::{
     AppHandle, Emitter, Manager, RunEvent, Runtime, State, WindowEvent,
 };
 pub use tukagu::{
-    Client, Config, Eula, EulaState, LatestDownloadInfo, LicenseActivationResult,
+    Client, Config, Error, Eula, EulaState, LatestDownloadInfo, LicenseActivationResult,
     LicenseControlResponse, LicenseState, ReplacementDevice, Settings, EULA_TEMPLATE,
 };
 
 async fn blocking<T: Send + 'static>(
     client: State<'_, Client>,
     f: impl FnOnce(Client) -> tukagu::Result<T> + Send + 'static,
-) -> Result<T, String> {
+) -> Result<T, tukagu::Error> {
     let client = client.inner().clone();
     tauri::async_runtime::spawn_blocking(move || f(client))
         .await
-        .map_err(|e| e.to_string())?
-        .map_err(|e| e.to_string())
+        .map_err(|_| tukagu::Error::new("internal_error", "Licensing task failed."))?
 }
 
 #[tauri::command]
-async fn license_load(client: State<'_, Client>) -> Result<LicenseState, String> {
+async fn license_load(client: State<'_, Client>) -> Result<LicenseState, tukagu::Error> {
     blocking(client, |c| c.load()).await
 }
 
 #[tauri::command]
-async fn license_cached(client: State<'_, Client>) -> Result<LicenseState, String> {
+async fn license_cached(client: State<'_, Client>) -> Result<LicenseState, tukagu::Error> {
     blocking(client, |c| c.cached()).await
 }
 
 #[tauri::command]
-async fn license_control(client: State<'_, Client>) -> Result<LicenseControlResponse, String> {
+async fn license_control(
+    client: State<'_, Client>,
+) -> Result<LicenseControlResponse, tukagu::Error> {
     blocking(client, |c| c.control()).await
 }
 
 #[tauri::command]
-async fn license_start_login(client: State<'_, Client>) -> Result<LicenseActivationResult, String> {
+async fn license_start_login(
+    client: State<'_, Client>,
+) -> Result<LicenseActivationResult, tukagu::Error> {
     blocking(client, |c| {
         c.start_login(|url| tauri_plugin_opener::open_url(url, None::<&str>).is_ok())
     })
@@ -55,7 +58,7 @@ async fn license_activate_key_start(
     client: State<'_, Client>,
     email: String,
     activation_key: String,
-) -> Result<LicenseActivationResult, String> {
+) -> Result<LicenseActivationResult, tukagu::Error> {
     blocking(client, move |c| c.activate_key(&email, &activation_key)).await
 }
 
@@ -64,7 +67,7 @@ async fn license_activate_key_confirm(
     client: State<'_, Client>,
     replacement_token: String,
     device_id: Option<String>,
-) -> Result<LicenseActivationResult, String> {
+) -> Result<LicenseActivationResult, tukagu::Error> {
     blocking(client, move |c| match device_id {
         Some(id) => c.confirm_replacement_for_device(&replacement_token, &id),
         None => c.confirm_replacement(&replacement_token),
@@ -73,7 +76,7 @@ async fn license_activate_key_confirm(
 }
 
 #[tauri::command]
-async fn license_deactivate(client: State<'_, Client>) -> Result<LicenseState, String> {
+async fn license_deactivate(client: State<'_, Client>) -> Result<LicenseState, tukagu::Error> {
     blocking(client, |c| c.deactivate()).await
 }
 
@@ -81,17 +84,17 @@ async fn license_deactivate(client: State<'_, Client>) -> Result<LicenseState, S
 async fn license_latest_download_info(
     client: State<'_, Client>,
     os: String,
-) -> Result<LatestDownloadInfo, String> {
+) -> Result<LatestDownloadInfo, tukagu::Error> {
     blocking(client, move |c| c.latest_download_info(&os)).await
 }
 
 #[tauri::command]
-async fn license_heartbeat(client: State<'_, Client>) -> Result<(), String> {
+async fn license_heartbeat(client: State<'_, Client>) -> Result<(), tukagu::Error> {
     blocking(client, |c| c.heartbeat()).await
 }
 
 #[tauri::command]
-async fn eula_status(client: State<'_, Client>) -> Result<EulaState, String> {
+async fn eula_status(client: State<'_, Client>) -> Result<EulaState, tukagu::Error> {
     blocking(client, |c| c.eula_status()).await
 }
 
@@ -99,7 +102,7 @@ async fn eula_status(client: State<'_, Client>) -> Result<EulaState, String> {
 async fn eula_accept<R: Runtime>(
     app: AppHandle<R>,
     client: State<'_, Client>,
-) -> Result<EulaState, String> {
+) -> Result<EulaState, tukagu::Error> {
     let state = blocking(client, |c| c.eula_accept()).await?;
     let _ = app.emit("tukagu://eula-state", &state);
     Ok(state)

@@ -4,5 +4,5 @@
     "target": "ES2022", "module": "ESNext", "skipLibCheck": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["shared/**/*.ts", "svelte/**/*.ts", "svelte/**/*.svelte"]
+  "include": ["shared/**/*.ts"]
 }

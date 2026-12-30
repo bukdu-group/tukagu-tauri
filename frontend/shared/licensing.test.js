@@ -3,7 +3,12 @@ import { expect, test, mock } from "bun:test";
 const requests = [];
 mock.module("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
 mock.module("@tauri-apps/api/core", () => ({
-  invoke: async (command, args) => { requests.push([command, args]); },
+  invoke: async (command, args) => {
+    if (args?.replacementToken === "held") {
+      throw { code: "device_slot_occupied", message: "Occupied", retryable: true, details: { available_at: 1800000000 } };
+    }
+    requests.push([command, args]);
+  },
 }));
 const sdk = await import("./index.ts");
 
@@ -26,4 +31,14 @@ test("activation and consent target the plugin with camelCase IPC arguments", as
     ["plugin:tukagu|license_activate_key_confirm", { replacementToken: "test-token", deviceId: "second-device" }],
     ["plugin:tukagu|eula_accept", undefined],
   ]);
+});
+
+test("the webview can branch on structured failures without parsing a message", async () => {
+  const failure = await sdk.confirmLicenseActivationReplacement("held", "laptop").catch(e => e);
+  expect(failure).toBeInstanceOf(sdk.TukaguError);
+  expect(failure.code).toBe("device_slot_occupied");
+  expect(failure.retryable).toBe(true);
+  expect(failure.details.available_at).toBe(1800000000);
+  expect(String(failure)).toContain("Occupied");
+  expect(sdk.TukaguError.from("legacy").code).toBe("operation_failed");
 });
