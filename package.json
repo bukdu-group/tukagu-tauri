@@ -1,6 +1,6 @@
 {
   "name": "@tukagu/tauri",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
   "description": "Tukagu licensing for Tauri 2 with optional Svelte 5 gates",
   "repository": {
