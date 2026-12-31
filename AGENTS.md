@@ -95,8 +95,8 @@ any resource map. Use the registered values.
 
 - Keep `apiBase` at `https://tukagu.com` and the tenant ID exactly as registered.
 - The plugin reads the app ID from Tauri's `identifier` and the version from
-  its package information. Verify both against the product. A positive major
-  version is required. Ask about mismatches before changing the product identity.
+  its package information. Preserve the app's existing version. Verify both
+  values against the product and ask about any mismatch before making changes.
 - License storage defaults to Tauri’s app data directory under `licensing`.
   For a custom root, use an absolute `plugins.tukagu.licenseDataDir` or
   supply the path at runtime with `init_with_directories(host_key, root_key,
@@ -304,9 +304,10 @@ valid license active. Recheck the cached state after a denial and apply a
 newer event before showing a conflicting form error. Never use display codes
 to grant access. Disable duplicate submissions. Show field errors beside
 the input, associate them with that control and clear them on edit. Keep
-operational errors in a visible status area. Never render raw diagnostics,
-tokens or key material. Time values are Unix seconds except `last_seen_at`
-(ISO 8601). Format times in the user's time zone.
+operational errors in a visible status area. Never display raw diagnostics,
+tokens or signing keys. Keep activation keys out of messages and logs.
+Time values are Unix seconds except `last_seen_at` (ISO 8601). Format times
+in the user's time zone.
 
 Activation keys are case-insensitive. Accept typed and pasted keys in any
 letter case. On submission, trim surrounding whitespace and map ASCII

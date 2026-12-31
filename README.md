@@ -43,7 +43,8 @@ absolute path of the directory containing `tukagu.json` before running Cargo.
    Use your package manager to refresh the frontend lockfile.
    Merge [window permissions](config/capabilities.json) for trusted windows.
 2. Check the public tenant ID in the generated settings.
-   The Tauri identifier must match the registered product, with a positive major version.
+   The Tauri identifier must match the registered product. Keep the app's
+   existing package version, including `0.x` versions.
    The plugin uses `app.path().app_data_dir()/licensing` as its license root.
    Set `plugins.tukagu.licenseDataDir` to an absolute path to override it.
    For a path known only at runtime, call `init_with_directories(host_key,
